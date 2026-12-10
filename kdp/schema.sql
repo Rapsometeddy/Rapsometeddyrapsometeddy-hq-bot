@@ -22,3 +22,8 @@ create table if not exists public.kdp_books (
 );
 create index if not exists kdp_books_owner_chat_idx on public.kdp_books(owner_chat_id);
 create index if not exists kdp_books_stage_idx on public.kdp_books(stage);
+
+-- Keep this table private until an authenticated backend and owner-scoped
+-- access policies have been designed and tested. No anon/authenticated
+-- policies are intentionally created by this starter migration.
+alter table public.kdp_books enable row level security;
