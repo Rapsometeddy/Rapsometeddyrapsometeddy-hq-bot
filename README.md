@@ -63,3 +63,10 @@ The service-role key must stay private and must only be stored in Vercel environ
 ## Important
 
 Without Supabase variables, the bot still runs, but drafts cannot be persisted. With Supabase connected, drafts survive normal Vercel function restarts.
+
+
+## Content Machine MP4 relay
+
+- `CONTENT_MACHINE_RENDER_SECRET` — required shared secret used by HQ Bot to authenticate render requests and by the private `/api/media-upload` endpoint to authenticate MP4 delivery.
+- `POST /api/media-upload` accepts a raw MP4 body from Content Machine, then sends it to the requesting Telegram chat using the existing `BOT_TOKEN` stored only in this project.
+- The relay rejects unauthenticated requests and videos larger than 4 MB.
