@@ -410,6 +410,42 @@ Use /help to see what the bot can do.`);
     }
   }
 
+  if (text.trim().match(/^\/music(?:@\w+)?\b/i)) {
+    const topic = args(text) || "Create an original Rapsometeddy instrumental soundtrack";
+    await send(chat.id, "🎵 AI DJ is creating your MP3 first. The video can be made separately afterwards.");
+    const rendererUrl = process.env.CONTENT_MACHINE_URL || "https://rapsometeddy-content-machine-rapsometeddy017-9306.vercel.app/api/render";
+    try {
+      const secret = process.env.CONTENT_MACHINE_RENDER_SECRET;
+      if (!secret) return send(chat.id, "❌ Music generation is not configured: CONTENT_MACHINE_RENDER_SECRET is missing.");
+      const r = await fetch(rendererUrl, { method:"POST", headers:{"content-type":"application/json","x-render-secret":secret,...(process.env.VERCEL_AUTOMATION_BYPASS_SECRET?{"x-vercel-protection-bypass":process.env.VERCEL_AUTOMATION_BYPASS_SECRET}:{})}, body:JSON.stringify({action:"music",prompt:topic,telegramChatId:chat.id}), signal:AbortSignal.timeout(58000) });
+      const result = await r.json().catch(()=>({}));
+      if (!r.ok || !result.ok) return send(chat.id, "❌ AI DJ failed: " + (typeof result.error==="string"?result.error:result.error?.message || "Unknown error"));
+      return send(chat.id, "✅ MP3 ready. Reply directly to the MP3 message with:\n/video <your video topic>\n\nThe video stage will use that exact soundtrack.");
+    } catch(e) {
+      console.error("[CONTENT_MACHINE_MUSIC]",e);
+      return send(chat.id, "❌ Could not complete the MP3 stage: " + String(e?.message || e));
+    }
+  }
+
+  if (text.trim().match(/^\/video(?:@\w+)?\b/i)) {
+    const audioFileId = msg.reply_to_message?.audio?.file_id || msg.reply_to_message?.document?.file_id;
+    if (!audioFileId) return send(chat.id, "Reply to the AI DJ MP3 message with /video <topic>. I need that MP3 attached to the command.");
+    const topic = args(text) || "Create a cinematic Rapsometeddy AI, tech and entrepreneurship short.";
+    await send(chat.id, "🎬 MP3 received. Now generating seven scenes and merging your soundtrack into the final MP4.");
+    const rendererUrl = process.env.CONTENT_MACHINE_URL || "https://rapsometeddy-content-machine-rapsometeddy017-9306.vercel.app/api/render";
+    try {
+      const secret = process.env.CONTENT_MACHINE_RENDER_SECRET;
+      if (!secret) return send(chat.id, "❌ Video generation is not configured: CONTENT_MACHINE_RENDER_SECRET is missing.");
+      const r = await fetch(rendererUrl, { method:"POST", headers:{"content-type":"application/json","x-render-secret":secret,...(process.env.VERCEL_AUTOMATION_BYPASS_SECRET?{"x-vercel-protection-bypass":process.env.VERCEL_AUTOMATION_BYPASS_SECRET}:{})}, body:JSON.stringify({action:"video",prompt:topic,telegramChatId:chat.id,audioFileId}), signal:AbortSignal.timeout(58000) });
+      const result = await r.json().catch(()=>({}));
+      if (!r.ok || !result.ok) return send(chat.id, "❌ Video stage failed: " + (typeof result.error==="string"?result.error:result.error?.message || "Unknown error"));
+      return send(chat.id, "✅ Final MP4 assembled with the selected AI DJ soundtrack and delivered.");
+    } catch(e) {
+      console.error("[CONTENT_MACHINE_VIDEO]",e);
+      return send(chat.id, "❌ Could not complete the MP4 stage: " + String(e?.message || e));
+    }
+  }
+
   if (text.trim().match(/^\/render(?:@\w+)?\b/i)) {
     const topic = args(text) || "Create a cinematic Rapsometeddy AI, tech and entrepreneurship short.";
     await send(chat.id, "🎬 Render request received.\\n\\nTelegram → Vercel → 7 scenes → background renderer → FFmpeg.\\n\\nI’ll report the exact stage if rendering/audio fails.");
