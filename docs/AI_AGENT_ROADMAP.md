@@ -22,6 +22,7 @@ Set exactly one provider credential in the server environment:
 Optional:
 - `AI_PROVIDER=huggingface|openai|anthropic`
 - `AI_MODEL=<provider model id>`
+- `HQ_OWNER_TELEGRAM_ID=<your Telegram numeric user ID>`
 
 Never put credentials in Git, Telegram messages, browser storage or Supabase rows. The `/ai` command reports whether a credential is present; it does not verify quota or guarantee a successful model call.
 
@@ -30,7 +31,7 @@ Never put credentials in Git, Telegram messages, browser storage or Supabase row
 - Web search, image understanding, file retrieval, repository edits, memory and autonomous tool execution are not enabled by this first stage.
 - The sandbox policy is a guardrail module; it is not a complete GitHub self-repair runner.
 - No model-generated code is executed.
-- AI commands are private-chat only.
+- AI commands are private-chat only and require an exact match with `HQ_OWNER_TELEGRAM_ID`.
 
 ### Next stages
 1. Add owner-only identity verification and durable conversation memory.
