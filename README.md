@@ -71,3 +71,23 @@ Without Supabase variables, the bot still runs, but drafts cannot be persisted. 
 - `POST /api/media-upload` accepts a raw MP4 body from Content Machine, then sends it to the requesting Telegram chat using the existing `BOT_TOKEN` stored only in this project.
 - The relay rejects unauthenticated requests and videos larger than 4 MB.
 \n\n## Staged AI DJ and video workflow\n\n- `/music <topic>` generates and sends an original AI DJ instrumental MP3 first.\n- Reply directly to that MP3 message with `/video <topic>` to generate seven scenes, retrieve the selected MP3 through the private relay, merge the soundtrack with FFmpeg, and send the final MP4.\n- If video production fails, the MP3 remains in Telegram and can be used for a retry. The legacy `/render` command remains available.\n
+
+## Rapsometeddy AI foundation
+
+The isolated `feature/rapsometeddy-ai-foundation` branch adds a modular, free-first AI chat layer.
+
+Telegram commands (private chat, owner-only):
+- `/ai` — check whether a model credential is configured.
+- `/ask <question>` — ask the configured AI model.
+
+Required server environment variables:
+- `HQ_OWNER_TELEGRAM_ID` — your numeric Telegram user ID (use the bot's `/id` command in a private chat to view the chat ID; your user ID should be obtained from Telegram update data or bot admin tooling).
+- `HF_TOKEN` — optional Hugging Face token for eligible free inference access.
+
+Optional:
+- `AI_PROVIDER=huggingface`
+- `AI_MODEL=meta-llama/Llama-3.1-8B-Instruct`
+
+Paid providers are disabled by default. Do not add `AI_ALLOW_PAID_PROVIDERS=true` under the R0 budget. Free inference has provider/model quotas and availability limits; a token does not guarantee unlimited use.
+
+The sandbox policy permits repository inspection, patch proposals, isolated branches and tests only. It does not authorize model-generated shell execution, merging, deployment, publishing, spending, contacting people or signing agreements. No model-generated code is executed.
