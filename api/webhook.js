@@ -1237,3 +1237,26 @@ Status: Draft
 /queue ${saved.id} → queue
 /publish ${saved.id} → publish`);
       }
+
+      return send(chat.id, "⚠️ Draft storage is not connected, so this draft could not be saved.");
+    }
+  }
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
+  }
+
+  try {
+    const update = req.body && typeof req.body === "object" ? req.body : {};
+    const msg = update.message || update.edited_message || update.channel_post || update.edited_channel_post;
+    if (msg) await handleMessage(msg);
+    return res.status(200).json({ ok: true });
+  } catch (error) {
+    console.error("[HQ_WEBHOOK_ERROR]", error);
+    // Telegram should receive a 200 so it does not endlessly retry a failed update.
+    return res.status(200).json({ ok: true });
+  }
+};
