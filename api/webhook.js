@@ -403,9 +403,11 @@ Use /help to see what the bot can do.`);
     await send(chat.id, "🎬 Render request received.\\n\\nTelegram → Vercel → 7 scenes → background renderer → FFmpeg.\\n\\nI’ll report the exact stage if rendering/audio fails.");
     const rendererUrl = process.env.CONTENT_MACHINE_URL || "https://rapsometeddy-content-machine-rapsometeddy017-9306.vercel.app/api/render";
     try {
+      const renderSecret = process.env.CONTENT_MACHINE_RENDER_SECRET;
+      if (!renderSecret) return send(chat.id, "❌ Render is not configured yet: CONTENT_MACHINE_RENDER_SECRET is missing.");
       const r = await fetch(rendererUrl, {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", "x-render-secret": renderSecret },
         body: JSON.stringify({ prompt: topic, telegramChatId: chat.id })
       });
       const raw = await r.text();
