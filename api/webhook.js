@@ -438,7 +438,7 @@ Use /help to see what the bot can do.`);
 
 
 
-  if (/^\\/song(?:@\\w+)?\\b/i.test(text)) {
+  if (/^\/song(?:@\\w+)?\\b/i.test(text)) {
     const prompt = args(text);
     if (!prompt) return send(chat.id, "Usage: /song <describe the song>");
     await send(chat.id, "🎵 STUDIO R is generating the track...");
@@ -451,7 +451,7 @@ Use /help to see what the bot can do.`);
     } catch(e){ return send(chat.id,"❌ Could not reach STUDIO R.\n\n"+String(e?.message||e)); }
   }
 
-  if (/^\\/voice(?:@\\w+)?\\b/i.test(text)) {
+  if (/^\/voice(?:@\\w+)?\\b/i.test(text)) {
     const voiceText=args(text);
     if(!voiceText) return send(chat.id,"Usage: /voice <text to speak>");
     if(voiceText.length>500) return send(chat.id,"❌ Voice text must be 500 characters or less.");
@@ -464,7 +464,7 @@ Use /help to see what the bot can do.`);
     }catch(e){return send(chat.id,"❌ Could not reach Voice Studio.\n\n"+String(e?.message||e));}
   }
 
-  if (/^\\/anime(?:@\\w+)?\\b/i.test(text)) {
+  if (/^\/anime(?:@\\w+)?\\b/i.test(text)) {
     const story=args(text);
     if(!story) return send(chat.id,"Usage: /anime <episode story or concept>");
     try{
@@ -1237,3 +1237,26 @@ Status: Draft
 /queue ${saved.id} → queue
 /publish ${saved.id} → publish`);
       }
+
+      return send(chat.id, "⚠️ Draft storage is not connected, so this draft could not be saved.");
+    }
+  }
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ ok: false, error: "Method not allowed" });
+  }
+
+  try {
+    const update = req.body && typeof req.body === "object" ? req.body : {};
+    const msg = update.message || update.edited_message || update.channel_post || update.edited_channel_post;
+    if (msg) await handleMessage(msg);
+    return res.status(200).json({ ok: true });
+  } catch (error) {
+    console.error("[HQ_WEBHOOK_ERROR]", error);
+    // Telegram should receive a 200 so it does not endlessly retry a failed update.
+    return res.status(200).json({ ok: true });
+  }
+};
