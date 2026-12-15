@@ -70,3 +70,4 @@ Without Supabase variables, the bot still runs, but drafts cannot be persisted. 
 - `CONTENT_MACHINE_RENDER_SECRET` — required shared secret used by HQ Bot to authenticate render requests and by the private `/api/media-upload` endpoint to authenticate MP4 delivery.
 - `POST /api/media-upload` accepts a raw MP4 body from Content Machine, then sends it to the requesting Telegram chat using the existing `BOT_TOKEN` stored only in this project.
 - The relay rejects unauthenticated requests and videos larger than 4 MB.
+\n\n## Staged AI DJ and video workflow\n\n- `/music <topic>` generates and sends an original AI DJ instrumental MP3 first.\n- Reply directly to that MP3 message with `/video <topic>` to generate seven scenes, retrieve the selected MP3 through the private relay, merge the soundtrack with FFmpeg, and send the final MP4.\n- If video production fails, the MP3 remains in Telegram and can be used for a retry. The legacy `/render` command remains available.\n
