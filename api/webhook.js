@@ -420,7 +420,7 @@ Use /help to see what the bot can do.`);
       const r = await fetch(rendererUrl, { method:"POST", headers:{"content-type":"application/json","x-render-secret":secret,...(process.env.VERCEL_AUTOMATION_BYPASS_SECRET?{"x-vercel-protection-bypass":process.env.VERCEL_AUTOMATION_BYPASS_SECRET}:{})}, body:JSON.stringify({action:"music",prompt:topic,telegramChatId:chat.id}), signal:AbortSignal.timeout(58000) });
       const result = await r.json().catch(()=>({}));
       if (!r.ok || !result.ok) return send(chat.id, "❌ AI DJ failed: " + (typeof result.error==="string"?result.error:result.error?.message || "Unknown error"));
-      return send(chat.id, "✅ MP3 ready. Reply directly to the MP3 message with:\\n/video <your video topic>\\n\\nThe video stage will use that exact soundtrack.");
+      return send(chat.id, "✅ MP3 ready. Reply directly to the MP3 message with:\n/video <your video topic>\n\nThe video stage will use that exact soundtrack.");
     } catch(e) {
       console.error("[CONTENT_MACHINE_MUSIC]",e);
       return send(chat.id, "❌ Could not complete the MP3 stage: " + String(e?.message || e));
