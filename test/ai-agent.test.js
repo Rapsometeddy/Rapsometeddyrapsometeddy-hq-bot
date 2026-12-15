@@ -15,6 +15,11 @@ test("AI provider selection respects an explicit free-first Hugging Face choice"
   assert.equal(status.provider, "huggingface");
 });
 
+test("paid API keys are ignored in the default free-only mode", () => {
+  const status = getAIStatus({ OPENAI_API_KEY: "paid-key", ANTHROPIC_API_KEY: "paid-key" });
+  assert.equal(status.ready, false);
+});
+
 test("AI request fails safely when no provider is configured", async () => {
   await assert.rejects(
     () => askAI("hello", { env: {} }),
