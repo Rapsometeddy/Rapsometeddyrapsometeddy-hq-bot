@@ -396,7 +396,19 @@ async function handleMessage(msg) {
 Use /help to see what the bot can do.`);
   }
 
-  if (chat.type === 'private' && user && (text.trim() === '/start' || !text.trim().startsWith('/'))) { if (await handleClientSetup(chat,user,text.trim())) return; }
+  if (chat.type === 'private' && user && (text.trim() === '/start' || !text.trim().startsWith('/'))) {
+    try {
+      if (await handleClientSetup(chat,user,text.trim())) return;
+    } catch (error) {
+      console.error("[HQ_CLIENT_SETUP_ERROR]", error);
+      if (text.trim() === "/start") {
+        await send(chat.id, "👋 Rapsometeddy HQ Bot is online.\n\n⚠️ Client-profile storage is temporarily unavailable, but you can still use /help and /render.");
+      } else {
+        await send(chat.id, "⚠️ Client-profile storage is temporarily unavailable. Your message was not saved. You can still use /help and /render.");
+      }
+      return;
+    }
+  }
 
   if (text.trim().match(/^\/render(?:@\w+)?\b/i)) {
     const topic = args(text) || "Create a cinematic Rapsometeddy AI, tech and entrepreneurship short.";
@@ -407,7 +419,7 @@ Use /help to see what the bot can do.`);
       if (!renderSecret) return send(chat.id, "❌ Render is not configured yet: CONTENT_MACHINE_RENDER_SECRET is missing.");
       const r = await fetch(rendererUrl, {
         method: "POST",
-        headers: { "content-type": "application/json", "x-render-secret": renderSecret },
+        headers: { "content-type": "application/json", "x-render-secret": renderSecret, ...(process.env.VERCEL_AUTOMATION_BYPASS_SECRET ? { "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET } : {}) },
         body: JSON.stringify({ prompt: topic, telegramChatId: chat.id })
       });
       const raw = await r.text();
