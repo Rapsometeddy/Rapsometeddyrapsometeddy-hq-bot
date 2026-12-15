@@ -51,7 +51,13 @@ export default async function handler(req, res) {
     form.append("chat_id", String(chatId));
     form.append("supports_streaming", "true");
     form.append("video", new Blob([video], { type: "video/mp4" }), "rapsometeddy.mp4");
-    const caption = String(req.headers["x-video-caption"] || "").slice(0, 900);
+    let caption = "";
+    try {
+      const encodedCaption = String(req.headers["x-video-caption-base64"] || "");
+      if (encodedCaption) caption = Buffer.from(encodedCaption, "base64url").toString("utf8").slice(0, 900);
+    } catch {
+      return res.status(400).json({ ok: false, error: "Invalid encoded video caption" });
+    }
     if (caption) form.append("caption", caption);
 
     const telegram = await fetch(TELEGRAM_API + token + "/sendVideo", {
