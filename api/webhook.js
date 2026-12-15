@@ -110,8 +110,8 @@ async function renderSlideshow(imageAssets, audioAsset, outputPath) {
 
     const listPath = path.join(dir, "images.txt");
     const concat = imagePaths.map(p =>
-      "file '" + p.replace(/'/g, "'\\''") + "'\\nduration 4"
-    ).join("\\n") + "\\nfile '" +
+      "file '" + p.replace(/'/g, "'\\''") + "'\nduration 4"
+    ).join("\n") + "\nfile '" +
       imagePaths[imagePaths.length - 1].replace(/'/g, "'\\''") + "'";
     fs.writeFileSync(listPath, concat);
 
@@ -412,7 +412,7 @@ Use /help to see what the bot can do.`);
 
   if (text.trim().match(/^\/render(?:@\w+)?\b/i)) {
     const topic = args(text) || "Create a cinematic Rapsometeddy AI, tech and entrepreneurship short.";
-    await send(chat.id, "🎬 Render request received.\\n\\nTelegram → Vercel → 7 scenes → background renderer → FFmpeg.\\n\\nI’ll report the exact stage if rendering/audio fails.");
+    await send(chat.id, "🎬 Render request received.\n\nTelegram → Vercel → 7 scenes → background renderer → FFmpeg.\n\nI’ll report the exact stage if rendering/audio fails.");
     const rendererUrl = process.env.CONTENT_MACHINE_URL || "https://rapsometeddy-content-machine-rapsometeddy017-9306.vercel.app/api/render";
     try {
       const renderSecret = process.env.CONTENT_MACHINE_RENDER_SECRET;
@@ -434,17 +434,17 @@ Use /help to see what the bot can do.`);
           : result?.error?.message
             ? ((result.error.stage ? result.error.stage + ": " : "") + result.error.message)
             : result?.message || raw.slice(0, 1200) || "Unknown error.";
-        return send(chat.id, "❌ Render failed at Vercel.\\n\\nHTTP " + r.status + "\\n" + detail);
+        return send(chat.id, "❌ Render failed at Vercel.\n\nHTTP " + r.status + "\n" + detail);
       }
 
       if (result?.ok === false) {
-        return send(chat.id, "⚠️ Render finished with an error.\\n\\n" + (result.error || result.message || "Unknown render error."));
+        return send(chat.id, "⚠️ Render finished with an error.\n\n" + (result.error || result.message || "Unknown render error."));
       }
 
-      return sendLong(chat.id, "✅ Render request completed.\\n\\n" + (result?.message || result?.status || "Vercel returned successfully.") + (result?.error ? "\\n\\n⚠️ " + result.error : ""));
+      return sendLong(chat.id, "✅ Render request completed.\n\n" + (result?.message || result?.status || "Vercel returned successfully.") + (result?.error ? "\n\n⚠️ " + result.error : ""));
     } catch (e) {
       console.error("[CONTENT_MACHINE_RENDER_REQUEST_FAILED]", e);
-      return send(chat.id, "❌ Could not reach the Content Machine.\\n\\n" + String(e?.message || e));
+      return send(chat.id, "❌ Could not reach the Content Machine.\n\n" + String(e?.message || e));
     }
   }
 
@@ -601,7 +601,7 @@ Build • Learn • Create • Invest`);
     if (chat.type === "channel") {
       const ok = await setConfiguredChannelId(chat.id);
       return ok
-        ? send(chat.id, "✅ This channel is now connected as Rapsometeddy HQ.\\n\\nContent Machine publishing will use this channel.")
+        ? send(chat.id, "✅ This channel is now connected as Rapsometeddy HQ.\n\nContent Machine publishing will use this channel.")
         : send(chat.id, "❌ I couldn't save this channel connection.");
     }
 
@@ -617,12 +617,12 @@ Build • Learn • Create • Invest`);
       }
       const ok = await setConfiguredChannelId(forwarded.id);
       return ok
-        ? send(chat.id, "✅ Private HQ channel connected!\\n\\nPublishing will now go to that channel.")
+        ? send(chat.id, "✅ Private HQ channel connected!\n\nPublishing will now go to that channel.")
         : send(chat.id, "❌ I found the channel but couldn't save the connection.");
     }
 
     if (chat.type === "private") {
-      return send(chat.id, "📡 To connect your private HQ channel:\\n1. Forward any post from the HQ channel to me.\\n2. Reply to that forwarded post with /bindchannel.\\n\\nMake sure @RapsometeddyHQBot is an administrator in the channel.");
+      return send(chat.id, "📡 To connect your private HQ channel:\n1. Forward any post from the HQ channel to me.\n2. Reply to that forwarded post with /bindchannel.\n\nMake sure @RapsometeddyHQBot is an administrator in the channel.");
     }
 
     if (!user || !(await requireAdmin(chat.id, user.id))) return send(chat.id, "⛔ Admins only.");
@@ -1011,23 +1011,23 @@ Published: ${counts.Published || 0}`);
     try {
       const r = await fetch(sportsUrl, { headers: { accept: "application/json" } });
       const data = await r.json().catch(() => null);
-      if (!r.ok || !data?.ok) return send(chat.id, "⚽ Sports analytics is temporarily unavailable.\\n\\n" + (typeof data?.error === "string" ? data.error : JSON.stringify(data?.error || ("HTTP " + r.status))));
+      if (!r.ok || !data?.ok) return send(chat.id, "⚽ Sports analytics is temporarily unavailable.\n\n" + (typeof data?.error === "string" ? data.error : JSON.stringify(data?.error || ("HTTP " + r.status))));
       const a = data.analytics || {};
       const pct = n => Math.round((Number(n) || 0) * 100);
-      const top = (a.topTeams || []).slice(0, 5).map((t, i) => `${i + 1}. ${t.name} — ${t.points} pts • ${t.ppg} PPG • GD ${t.goalDiff > 0 ? "+" : ""}${t.goalDiff}`).join("\\n");
-      return sendLong(chat.id, "⚽ RAPSOMETTEDY FOOTBALL ANALYTICS\\n\\n" +
-        "Finished: " + (a.finished ?? 0) + "\\n" +
-        "Upcoming: " + (a.upcoming ?? 0) + "\\n" +
-        "Goals: " + (a.goals ?? 0) + "\\n" +
-        "Average goals: " + (a.avgGoals ?? 0) + "\\n\\n" +
-        "Home wins: " + pct(a.homeWinRate) + "%\\n" +
-        "Draws: " + pct(a.drawRate) + "%\\n" +
-        "Away wins: " + pct(a.awayWinRate) + "%\\n\\n" +
-        (top ? "🏆 Table snapshot\\n" + top : "No standings snapshot available.") +
-        "\\n\\n📊 Statistical analysis only.");
+      const top = (a.topTeams || []).slice(0, 5).map((t, i) => `${i + 1}. ${t.name} — ${t.points} pts • ${t.ppg} PPG • GD ${t.goalDiff > 0 ? "+" : ""}${t.goalDiff}`).join("\n");
+      return sendLong(chat.id, "⚽ RAPSOMETTEDY FOOTBALL ANALYTICS\n\n" +
+        "Finished: " + (a.finished ?? 0) + "\n" +
+        "Upcoming: " + (a.upcoming ?? 0) + "\n" +
+        "Goals: " + (a.goals ?? 0) + "\n" +
+        "Average goals: " + (a.avgGoals ?? 0) + "\n\n" +
+        "Home wins: " + pct(a.homeWinRate) + "%\n" +
+        "Draws: " + pct(a.drawRate) + "%\n" +
+        "Away wins: " + pct(a.awayWinRate) + "%\n\n" +
+        (top ? "🏆 Table snapshot\n" + top : "No standings snapshot available.") +
+        "\n\n📊 Statistical analysis only.");
     } catch (e) {
       console.error("[SPORTS_ANALYTICS]", e);
-      return send(chat.id, "❌ Could not reach the football analytics service.\\n\\n" + String(e?.message || e));
+      return send(chat.id, "❌ Could not reach the football analytics service.\n\n" + String(e?.message || e));
     }
   }
 
@@ -1038,7 +1038,7 @@ Published: ${counts.Published || 0}`);
 
     if (cmd === "/media") {
       const id = Number(rest);
-      if (!Number.isInteger(id) || id <= 0) return send(chat.id, "Usage: /media <draft_id>\\nExample: /media 13");
+      if (!Number.isInteger(id) || id <= 0) return send(chat.id, "Usage: /media <draft_id>\nExample: /media 13");
       if (!dbEnabled()) return send(chat.id, "⚠️ Persistent storage isn't connected yet.");
 
       const draft = await getDraft(chat.id, id);
@@ -1047,7 +1047,7 @@ Published: ${counts.Published || 0}`);
       const prompts = extractImagePrompts(draft.content);
       if (!prompts.length) return send(chat.id, "❌ Draft #" + id + " has no image prompts.");
 
-      await send(chat.id, "🎬 Starting Media Engine for draft #" + id + "...\\n\\n🖼️ Generating " + prompts.length + " vertical scenes.\\nThis uses Pollinations and may take a little while.");
+      await send(chat.id, "🎬 Starting Media Engine for draft #" + id + "...\n\n🖼️ Generating " + prompts.length + " vertical scenes.\nThis uses Pollinations and may take a little while.");
 
       for (let i = 0; i < prompts.length; i++) {
         const url = pollinationsUrl("image", prompts[i], {
