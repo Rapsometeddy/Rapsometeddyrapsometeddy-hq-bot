@@ -1,3 +1,5 @@
+const { handleAICommand } = require("../lib/ai/telegram");
+
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const WEBHOOK_SECRET = process.env.WEBHOOK_SECRET || "";
 const CHANNEL_ID = process.env.CHANNEL_ID || "";
@@ -383,6 +385,8 @@ async function handleMessage(msg) {
   const text = msg.text || "";
   const user = msg.from;
 
+  if (await handleAICommand({ chat, user, text, send })) return;
+
   if (msg.new_chat_members?.length && welcomeEnabled) {
     const names = msg.new_chat_members.map(m => m.first_name).join(", ");
     return send(chat.id, `🧸 Welcome to Rapsometeddy HQ, ${names}!
@@ -588,6 +592,8 @@ Create:
 /queue <id> — queue a draft
 /publish <id> — publish approved content
 /adapt <id> <x|instagram|telegram> — adapt a draft
+/ai — check AI connection
+/ask <question> — ask Rapsometeddy AI (private chat)
 
 Need help? Message @RapsometeddyHQBot and we’ll help you get started.`);
     }
@@ -609,6 +615,8 @@ Content Machine:
 /thread <idea> — create a thread draft
 /short <idea> — create a short-video script
 /adapt <id> <x|instagram|telegram> — make a platform version
+/ai — check AI connection (private chat)
+/ask <question> — ask Rapsometeddy AI (private chat)
 /drafts — list saved drafts
 /approve <id> — approve a draft
 /queue <id> — queue a draft
