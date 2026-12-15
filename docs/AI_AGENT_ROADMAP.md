@@ -12,7 +12,7 @@ This branch is an isolated sandbox based on the existing MP3/MP4 workflow branch
 - An explicit sandbox policy that blocks merge, deployment, publishing, spending, contacting people, signing and model-generated shell execution.
 
 ### R0 / free-budget reality
-The bot's hosting and Telegram integration do not provide an AI model by themselves. Hosted inference requires a provider credential and may have quotas or pricing. Hugging Face may offer limited free inference access depending on account, model and availability; this is not guaranteed. OpenAI and Anthropic API use should not be assumed free. No paid fallback is enabled.
+The bot's hosting and Telegram integration do not provide an AI model by themselves. Hosted inference requires a provider credential and may have quotas or pricing. Hugging Face may offer limited free inference access depending on account, model and availability; this is not guaranteed. OpenAI and Anthropic API use should not be assumed free. They are disabled unless `AI_ALLOW_PAID_PROVIDERS=true` is deliberately added; no paid fallback is enabled by default.
 
 Set exactly one provider credential in the server environment:
 - `HF_TOKEN` (Hugging Face Inference Providers)
@@ -22,6 +22,7 @@ Set exactly one provider credential in the server environment:
 Optional:
 - `AI_PROVIDER=huggingface|openai|anthropic`
 - `AI_MODEL=<provider model id>`
+- `AI_ALLOW_PAID_PROVIDERS=true` only if you later explicitly choose paid inference
 - `HQ_OWNER_TELEGRAM_ID=<your Telegram numeric user ID>`
 
 Never put credentials in Git, Telegram messages, browser storage or Supabase rows. The `/ai` command reports whether a credential is present; it does not verify quota or guarantee a successful model call.
