@@ -1,4 +1,4 @@
-const MAX_VIDEO_BYTES = 4 * 1024 * 1024;
+const MAX_MEDIA_BYTES = 10 * 1024 * 1024;
 const TELEGRAM_API = "https://api.telegram.org/bot";
 
 export const config = {
@@ -6,14 +6,14 @@ export const config = {
   maxDuration: 60
 };
 
-function readVideo(req) {
+function readMedia(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let size = 0;
     req.on("data", chunk => {
       size += chunk.length;
-      if (size > MAX_VIDEO_BYTES) {
-        reject(new Error("Video exceeds the 4 MB relay limit"));
+      if (size > MAX_MEDIA_BYTES) {
+        reject(new Error("Media exceeds the 10 MB relay limit"));
         req.destroy();
         return;
       }
@@ -44,23 +44,27 @@ export default async function handler(req, res) {
   }
 
   try {
-    const video = await readVideo(req);
-    if (!video.length) return res.status(400).json({ ok: false, error: "Empty video body" });
-
+    const media = await readMedia(req);
+    if (!media.length) return res.status(400).json({ ok: false, error: "Empty media body" });
+    const isAudio = String(req.headers["x-media-type"] || "").toLowerCase() === "audio";
     const form = new FormData();
     form.append("chat_id", String(chatId));
-    form.append("supports_streaming", "true");
-    form.append("video", new Blob([video], { type: "video/mp4" }), "rapsometeddy.mp4");
+    if (isAudio) {
+      form.append("audio", new Blob([media], { type: "audio/mpeg" }), "rapsometeddy-instrumental.mp3");
+    } else {
+      form.append("supports_streaming", "true");
+      form.append("video", new Blob([media], { type: "video/mp4" }), "rapsometeddy.mp4");
+    }
     let caption = "";
     try {
-      const encodedCaption = String(req.headers["x-video-caption-base64"] || "");
+      const encodedCaption = String(req.headers[isAudio ? "x-audio-caption-base64" : "x-video-caption-base64"] || "");
       if (encodedCaption) caption = Buffer.from(encodedCaption, "base64url").toString("utf8").slice(0, 900);
     } catch {
       return res.status(400).json({ ok: false, error: "Invalid encoded video caption" });
     }
     if (caption) form.append("caption", caption);
 
-    const telegram = await fetch(TELEGRAM_API + token + "/sendVideo", {
+    const telegram = await fetch(TELEGRAM_API + token + (isAudio ? "/sendAudio" : "/sendVideo"), {
       method: "POST",
       body: form,
       signal: AbortSignal.timeout(30_000)
@@ -75,11 +79,12 @@ export default async function handler(req, res) {
       ok: true,
       message: {
         messageId: result.result?.message_id || null,
-        fileId: result.result?.video?.file_id || null
+        fileId: (isAudio ? result.result?.audio?.file_id : result.result?.video?.file_id) || null,
+        mediaType: isAudio ? "audio" : "video"
       }
     });
   } catch (error) {
     console.error("[MEDIA_UPLOAD_FAILED]", error);
-    return res.status(500).json({ ok: false, error: String(error?.message || "Video relay failed") });
+    return res.status(500).json({ ok: false, error: String(error?.message || "Media relay failed") });
   }
 }
