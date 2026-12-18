@@ -24,7 +24,7 @@ Status: architecture proposal only. No n8n instance has been deployed, no creden
 | Business OS | Early Next.js + Supabase direction | Prepare internal lead/service records and reports; no outreach |
 | Rapabi Digital | Static website; Vercel deployment currently protected by SSO | Prepare enquiry summaries only if an approved intake endpoint is added; no email or WhatsApp sends |
 | Rapabi Global | Brokerage workflow concept across five divisions | Prepare matching/quote/commission briefs; no supplier or customer contact |
-| Trader / Sports Predictor | Separate specialist projects | Read-only status/reporting only; no live trading, bets, or external execution |
+| Trader / Sports Predictor | Separate projects outside this automation rollout | Excluded from n8n workflows; no betting picks, bet placement, or trade execution |
 
 The inspected HQ README documents the existing manual draft and publishing states. The Content Machine README documents its bounded Vercel renderer. Those constraints remain authoritative until each application is inspected again before integration.
 
